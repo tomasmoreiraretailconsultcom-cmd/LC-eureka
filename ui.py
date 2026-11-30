@@ -14,6 +14,7 @@ from LC_model_v0_2_0 import (
     STAKEHOLDER_CONFIG_BY_GROUP,
     get_fruit_group,
     get_stakeholder_config,
+    get_touch_calibre_defaults,
     forecast,
     LifecycleDataRequest,
     LotIdentification,
@@ -428,6 +429,39 @@ with col_left:
     with c_in3:
         a0_val = st.number_input("Acidez (%)", value=float(preset_data.get("acidity_0_default", 0.8)), step=0.1)
 
+    c_tc1, c_tc2 = st.columns([1, 1.5])
+    caliber_ref = get_touch_calibre_defaults(selected_fruit, preset_data)["calibre_ref_mm"]
+    with c_tc1:
+        caliber_val = st.number_input(
+            "Calibre (mm)",
+            min_value=5.0,
+            max_value=300.0,
+            value=caliber_ref,
+            step=1.0,
+            key=f"caliber_mm_{selected_fruit}",
+            help=f"Calibre comercial de referência: {caliber_ref:.0f} mm"
+        )
+    with c_tc2:
+        handling_damage_val = st.select_slider(
+            "Manuseamento / Toques",
+            options=[0.0, 0.2, 0.5, 0.8, 1.0],
+            value=0.0,
+            format_func=lambda v: {
+                0.0: "Intacto (0%)",
+                0.2: "Normal (20%)",
+                0.5: "Retalho (50%)",
+                0.8: "Pisaduras (80%)",
+                1.0: "Severo (100%)"
+            }[v]
+        )
+
+    calibre_s = caliber_val / max(1e-6, caliber_ref)
+    if abs(calibre_s - 1.0) > 0.02 or handling_damage_val > 0.0:
+        st.caption(
+            f"📐 Fator Calibre: **{calibre_s:.2f}×** (ref. {caliber_ref:.0f} mm) • "
+            f"🖐️ Dano Mecânico: **{int(round(handling_damage_val * 100))}%**"
+        )
+
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     run_simulation_btn = st.button("⚡ Executar Análise Preditiva", type="primary", use_container_width=True)
 
@@ -508,7 +542,9 @@ with col_left:
                         "initial_metrics": {
                             "soluble_solids_brix": float(b0_val),
                             "firmness": float(f0_val),
-                            "acidity": float(a0_val)
+                            "acidity": float(a0_val),
+                            "caliber_mm": float(caliber_val),
+                            "handling_damage": float(handling_damage_val)
                         }
                     },
                     "meteorology_and_imputation_strategy": {
@@ -601,6 +637,15 @@ with col_right:
                 else:
                     thr_str = f"{preset_data.get('CI_thr', 0.0):.1f} °C"
                 st.warning(f"⚠️ **Alerta Fisiológico (Cold Injury Ativo):** Dano por frio acumulado detetado (máx. {ci_max*100:.1f}%). O lote esteve exposto a temperaturas inferiores ao limiar de segurança ({thr_str}), acelerando a perda de vida útil e a degradação da qualidade estética.")
+
+        hd_active = float(cdata.get("handling_damage", 0.0))
+        if hd_active > 0.0:
+            c_scale = float(cdata.get("calibre_scale", 1.0))
+            st.warning(
+                f"🖐️ **Alerta de Manuseamento / Toques ({int(round(hd_active*100))}%):** "
+                f"Feridas mecânicas reduzem a latência fúngica, criam microambiente húmido para bolor e aceleram o amolecimento/etileno de ferida "
+                f"(escala de calibre: {c_scale:.2f}×)."
+            )
 
         # -------------------------------------------------------------
         # EXECUTIVE KPI TILES

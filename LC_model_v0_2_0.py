@@ -96,6 +96,20 @@ PACKAGING_FACTORS = {
     "map_sealed": 0.10
 }
 
+DEFAULT_TOUCH_CONFIG = {
+    "very_fragile":         {"calibre_ref_mm": 25.0, "touch_sensitivity": 3.0, "wound_ethylene_factor": 0.00},
+    "fragile_tough_skin":   {"calibre_ref_mm": 20.0, "touch_sensitivity": 1.8, "wound_ethylene_factor": 0.00},
+    "climacteric_tactile":  {"calibre_ref_mm": 36.0, "touch_sensitivity": 1.9, "wound_ethylene_factor": 0.40},
+    "crunchy_texture":      {"calibre_ref_mm": 70.0, "touch_sensitivity": 1.2, "wound_ethylene_factor": 0.25},
+    "juicy_flavor":         {"calibre_ref_mm": 65.0, "touch_sensitivity": 2.2, "wound_ethylene_factor": 0.35},
+    "pure_non_climacteric": {"calibre_ref_mm": 20.0, "touch_sensitivity": 1.7, "wound_ethylene_factor": 0.00},
+    "citrus":               {"calibre_ref_mm": 76.0, "touch_sensitivity": 0.8, "wound_ethylene_factor": 0.00},
+}
+
+# Constantes físicas de dano mecânico / ferida
+K_WOUND = 2.0   # Amplificação da taxa de propagação fúngica na ferida (κ_wound base)
+K_HEAL = 0.4    # Taxa de cicatrização / decaimento do pico de etileno de ferida (dia^-1)
+
 # Unified Physical Presets per Fruit
 PRESETS = {
     "kiwi_hayward": {
@@ -107,7 +121,8 @@ PRESETS = {
         "RH_mold_thr": 95.0, "mold_rate_ref": 0.05, "mold_sens_RH": 9.0, "mold_max_penalty": 0.65, "Ea_mold_J": 43000.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "senescent_firmness_collapse": 5.5,
-        "thermal_inertia_h": 8.0, "dew_drying_h": 6.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0
+        "thermal_inertia_h": 8.0, "dew_drying_h": 6.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0,
+        "calibre_ref_mm": 55.0, "touch_sensitivity": 1.5
     },
     "kiwi_baby": {
         "label": "Kiwi (Baby/Berry)", "Tref_C": 4.0, "Ea_J": 60000, "k_firm_ref": 0.035, "beta_RH": 2.0, "RH_ref": 95,
@@ -118,7 +133,8 @@ PRESETS = {
         "RH_mold_thr": 96.0, "mold_rate_ref": 0.07, "mold_sens_RH": 10.0, "mold_max_penalty": 0.75, "Ea_mold_J": 45000.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "senescent_firmness_collapse": 5.0,
-        "thermal_inertia_h": 2.0, "dew_drying_h": 3.0, "mold_lag_days": 1.5, "Ea_lag_J": 68000.0
+        "thermal_inertia_h": 2.0, "dew_drying_h": 3.0, "mold_lag_days": 1.5, "Ea_lag_J": 68000.0,
+        "calibre_ref_mm": 24.0, "touch_sensitivity": 2.2
     },
     "kiwi_gold": {
         "label": "Kiwi (Gold)",
@@ -168,7 +184,9 @@ PRESETS = {
         "thermal_inertia_h": 7.5,
         "dew_drying_h": 3.5,
         "mold_lag_days": 2.2,
-        "Ea_lag_J": 65000.0
+        "Ea_lag_J": 65000.0,
+        "calibre_ref_mm": 53.0,
+        "touch_sensitivity": 1.7
     },
     "apple_gala": {
         "label": "Apple (Gala)", "Tref_C": 5.0, "Ea_J": 64000, "k_firm_ref": 0.0085, "beta_RH": 0.9, "RH_ref": 90,
@@ -284,7 +302,8 @@ PRESETS = {
         "SL_ref": 7.0, "Ea_SL_J": 45000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.12,
         "RH_mold_thr": 96.0, "mold_rate_ref": 0.20, "mold_sens_RH": 16.0, "mold_max_penalty": 0.95, "Ea_mold_J": 52000.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
-        "thermal_inertia_h": 1.0, "dew_drying_h": 5.0, "mold_lag_days": 0.6, "Ea_lag_J": 72000.0
+        "thermal_inertia_h": 1.0, "dew_drying_h": 5.0, "mold_lag_days": 0.6, "Ea_lag_J": 72000.0,
+        "calibre_ref_mm": 18.0
     },
     "blueberry": {
         "label": "Blueberry", "Tref_C": 2.0, "Ea_J": 45000, "k_firm_ref": 0.026, "beta_RH": 1.6, "RH_ref": 95,
@@ -294,7 +313,8 @@ PRESETS = {
         "SL_ref": 22.0, "Ea_SL_J": 35000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.10,
         "RH_mold_thr": 96.0, "mold_rate_ref": 0.12, "mold_sens_RH": 14.0, "mold_max_penalty": 0.90, "Ea_mold_J": 48000.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
-        "thermal_inertia_h": 1.2, "dew_drying_h": 2.5, "mold_lag_days": 1.8, "Ea_lag_J": 65000.0
+        "thermal_inertia_h": 1.2, "dew_drying_h": 2.5, "mold_lag_days": 1.8, "Ea_lag_J": 65000.0,
+        "calibre_ref_mm": 14.0
     },
     "cherry": {
         "label": "Cherry", "Tref_C": 2.0, "Ea_J": 48000, "k_firm_ref": 0.045, "beta_RH": 1.6, "RH_ref": 95,
@@ -304,7 +324,8 @@ PRESETS = {
         "SL_ref": 16.0, "Ea_SL_J": 42000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.05,
         "RH_mold_thr": 96.0, "mold_rate_ref": 0.10, "mold_sens_RH": 13.0, "mold_max_penalty": 0.85, "Ea_mold_J": 47000.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
-        "thermal_inertia_h": 1.5, "dew_drying_h": 2.0, "mold_lag_days": 1.5, "Ea_lag_J": 65000.0
+        "thermal_inertia_h": 1.5, "dew_drying_h": 2.0, "mold_lag_days": 1.5, "Ea_lag_J": 65000.0,
+        "calibre_ref_mm": 26.0
     },
     "banana": {
         "label": "Banana", "Tref_C": 14.0, "Ea_J": 65000, "k_firm_ref": 0.09, "beta_RH": 1.0, "RH_ref": 90,
@@ -339,7 +360,8 @@ PRESETS = {
         "CI_type": "zone", "CI_zone_min": 2.0, "CI_zone_max": 7.0, "CI_zone_peak": 5.0,
         "CI_thr": 7.0, "CI_rate": 0.022, "CI_sl_stress": 1.8, "CI_max_penalty": 0.60,
         "senescent_firmness_collapse": 5.0,
-        "thermal_inertia_h": 4.5, "dew_drying_h": 2.5, "mold_lag_days": 2.0, "Ea_lag_J": 65000.0
+        "thermal_inertia_h": 4.5, "dew_drying_h": 2.5, "mold_lag_days": 2.0, "Ea_lag_J": 65000.0,
+        "calibre_ref_mm": 48.0, "touch_sensitivity": 1.6
     },
     "fig": {
         "label": "Fig", "Tref_C": 2.0, "Ea_J": 52000, "k_firm_ref": 0.08, "beta_RH": 1.8, "RH_ref": 95,
@@ -349,7 +371,8 @@ PRESETS = {
         "SL_ref": 8.0, "Ea_SL_J": 48000.0, "E0_int": 0.005, "Eref_prod": 0.05, "E_t0": 12, "E_g": 0.5, "E_auto": 0.15, "E_decay": 0.7, "Ea_E_J": 52000, "E_ext_shift": 1.0, "alpha_E": 0.2,
         "RH_mold_thr": 96.0, "mold_rate_ref": 0.18, "mold_sens_RH": 14.0, "mold_max_penalty": 0.92, "Ea_mold_J": 50000.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
-        "thermal_inertia_h": 3.0, "dew_drying_h": 4.0, "mold_lag_days": 1.2, "Ea_lag_J": 68000.0
+        "thermal_inertia_h": 3.0, "dew_drying_h": 4.0, "mold_lag_days": 1.2, "Ea_lag_J": 68000.0,
+        "calibre_ref_mm": 45.0, "wound_ethylene_factor": 0.20
     },
     "melon": {
         "label": "Melon", "Tref_C": 7.0, "Ea_J": 52000, "k_firm_ref": 0.06, "beta_RH": 0.9, "RH_ref": 90,
@@ -359,7 +382,8 @@ PRESETS = {
         "SL_ref": 24.0, "Ea_SL_J": 45000.0, "E0_int": 0.01, "Eref_prod": 0.10, "E_t0": 10, "E_g": 0.7, "E_auto": 0.35, "E_decay": 0.7, "Ea_E_J": 52000, "E_ext_shift": 1.8, "alpha_E": 0.9,
         "RH_mold_thr": 95.0, "mold_rate_ref": 0.08, "mold_sens_RH": 10.0, "mold_max_penalty": 0.78, "Ea_mold_J": 45000.0,
         "is_climacteric": True, "CI_type": "threshold", "CI_thr": 5.0, "CI_thr_min": 2.0, "CI_thr_max": 5.0, "CI_rate": 0.045, "CI_sl_stress": 1.8, "CI_max_penalty": 0.50,
-        "thermal_inertia_h": 24.0, "dew_drying_h": 4.0, "mold_lag_days": 3.5, "Ea_lag_J": 62000.0
+        "thermal_inertia_h": 24.0, "dew_drying_h": 4.0, "mold_lag_days": 3.5, "Ea_lag_J": 62000.0,
+        "calibre_ref_mm": 160.0, "touch_sensitivity": 1.1
     },
     "grape": {
         "label": "Grape", "Tref_C": 2.0, "Ea_J": 45000, "k_firm_ref": 0.030, "beta_RH": 1.8, "RH_ref": 92,
@@ -399,6 +423,39 @@ def get_stakeholder_config(fruit_key: str, stakeholder: str) -> dict:
         if k.lower() in stakeholder.lower() or stakeholder.lower() in k.lower():
             return cfg[k]
     return cfg.get("Retailer", list(cfg.values())[0])
+
+def get_touch_calibre_defaults(fruit_key: str, p: Optional[dict] = None) -> dict:
+    """Return calibre_ref_mm, touch_sensitivity, and wound_ethylene_factor using preset overrides or group defaults."""
+    preset = p if p is not None else PRESETS.get(fruit_key, {})
+    group = get_fruit_group(fruit_key)
+    dcfg = DEFAULT_TOUCH_CONFIG.get(group, DEFAULT_TOUCH_CONFIG["crunchy_texture"])
+    return {
+        "calibre_ref_mm": float(preset.get("calibre_ref_mm", dcfg["calibre_ref_mm"])),
+        "touch_sensitivity": float(preset.get("touch_sensitivity", dcfg["touch_sensitivity"])),
+        "wound_ethylene_factor": float(preset.get("wound_ethylene_factor", dcfg["wound_ethylene_factor"])),
+    }
+
+def resolve_calibre_and_touch(
+    fruit_key: str,
+    p: dict,
+    caliber_mm: Optional[float] = None,
+    handling_damage: Optional[float] = 0.0,
+):
+    """Resolve calibre scaling factor and effective mechanical damage for a fruit lot."""
+    tc = get_touch_calibre_defaults(fruit_key, p)
+    calibre_ref_mm = tc["calibre_ref_mm"]
+    touch_sensitivity = tc["touch_sensitivity"]
+    wound_ethylene_factor = tc["wound_ethylene_factor"]
+
+    if caliber_mm is None or float(caliber_mm) <= 0.0:
+        calibre_scale = 1.0
+    else:
+        calibre_scale = max(0.4, min(2.5, float(caliber_mm) / calibre_ref_mm))
+
+    damage = max(0.0, min(1.0, float(handling_damage or 0.0)))
+    # Larger calibres carry greater mass/kinetic energy on impact -> s**0.5 amplification
+    eff_damage = damage * touch_sensitivity * (calibre_scale ** 0.5)
+    return calibre_scale, damage, eff_damage, touch_sensitivity, wound_ethylene_factor
 
 # =============================================================================
 # 2. METEOROLOGY & WAREHOUSE SIMULATION (IPMA)
@@ -484,8 +541,11 @@ def simulate_mold_with_condensation_and_latency(
     RH_pct_ext: np.ndarray,
     p: dict,
     dt: float,
+    calibre_scale: float = 1.0,
+    handling_damage: float = 0.0,
+    eff_damage: Optional[float] = None,
 ):
-    """Simulate mold growth with fruit thermal inertia, surface condensation, and spore lag phase."""
+    """Simulate mold growth with fruit thermal inertia, surface condensation, spore lag phase, calibre, and handling damage."""
     R = 8.314
     Tref_K = float(p["Tref_C"]) + 273.15
     RH_mold_thr = float(p["RH_mold_thr"])
@@ -493,9 +553,19 @@ def simulate_mold_with_condensation_and_latency(
     mold_sens_RH = float(p["mold_sens_RH"])
     Ea_mold_J = float(p["Ea_mold_J"])
 
-    tau_therm = float(p.get("thermal_inertia_h", 8.0)) / 24.0
+    calibre_scale = max(0.4, min(2.5, float(calibre_scale)))
+    damage = max(0.0, min(1.0, float(handling_damage or 0.0)))
+    if eff_damage is None:
+        eff_damage = damage * float(p.get("touch_sensitivity", 1.2)) * (calibre_scale ** 0.5)
+    else:
+        eff_damage = max(0.0, float(eff_damage))
+
+    tau_therm = (float(p.get("thermal_inertia_h", 8.0)) * calibre_scale) / 24.0
     tau_dry = float(p.get("dew_drying_h", 3.0)) / 24.0
     lag_ref = float(p.get("mold_lag_days", 2.5))
+    lag_eff = lag_ref / (1.0 + 3.0 * eff_damage)
+    k_wound = float(p.get("k_wound", K_WOUND))
+    mold_rate_eff = mold_rate_ref * (1.0 + k_wound * eff_damage)
     Ea_lag = float(p.get("Ea_lag_J", 65000.0))
 
     T_fruto = np.zeros_like(t)
@@ -530,12 +600,18 @@ def simulate_mold_with_condensation_and_latency(
         else:
             RH_eff = RH_ar
 
+        # Microambiente húmido na ferida mecânica (destrava latência e crescimento em ar seco)
+        if damage > 0.0 and eff_damage > 0.0:
+            wound_wetness = min(1.0, 0.5 * eff_damage)
+            RH_wound = RH_mold_thr + (100.0 - RH_mold_thr) * wound_wetness
+            RH_eff = max(RH_eff, RH_wound)
+
         # 4. Relógio de Latência do Esporo (à temperatura real da casca/fruto)
         T_K_fruto = T_fruto[i - 1] + 273.15
         k_lag_T = math.exp((-Ea_lag / R) * (1.0 / T_K_fruto - 1.0 / (20.0 + 273.15)))
         if RH_eff >= RH_mold_thr or water_film > 0.0:
             water_boost = 2.0 if water_film > 0.0 else 1.0
-            d_lag = (1.0 / max(0.1, lag_ref)) * k_lag_T * water_boost * dt
+            d_lag = (1.0 / max(0.05, lag_eff)) * k_lag_T * water_boost * dt
             lag_progress = min(100.0, lag_progress + d_lag)
 
         lag_p4 = lag_progress ** 4
@@ -547,7 +623,7 @@ def simulate_mold_with_condensation_and_latency(
         RH_factor = 1.0 - math.exp(-mold_sens_RH * RH_excess)
         cold_mold_inhibition = min(1.0, max(0.05, (T_fruto[i - 1] - (-1.0)) / 10.0))
 
-        rate = mold_rate_ref * mold_T_f * RH_factor * cold_mold_inhibition * fator_latencia
+        rate = mold_rate_eff * mold_T_f * RH_factor * cold_mold_inhibition * fator_latencia
         dm = (rate * (1.0 - mold[i - 1])) * dt
         mold[i] = min(1.0, max(0.0, mold[i - 1] + dm))
 
@@ -564,7 +640,9 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
                                    days: int, firmness_0_user: float, brix_0_user: float, 
                                    packaging_methods: Optional[list[str]] = None,
                                    current_owner_type: Optional[str] = "Retailer (Grocery Store)",
-                                   dt: float = 0.05, custom_preset: dict = None):
+                                   dt: float = 0.05, custom_preset: dict = None,
+                                   caliber_mm: Optional[float] = None,
+                                   handling_damage: float = 0.0):
     R = 8.314
 
     def k_temp_scaling(Ea, T, Tref):
@@ -574,6 +652,9 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         return 1.0 / (1.0 + np.exp(-x))
 
     p = custom_preset if custom_preset is not None else PRESETS[fruit_key]
+    calibre_scale, damage, eff_damage, touch_sens, wound_eth_factor = resolve_calibre_and_touch(
+        fruit_key, p, caliber_mm, handling_damage
+    )
     is_climacteric = bool(p.get("is_climacteric", True))
     CI_type = p.get("CI_type", "threshold")
     CI_zone_min = float(p.get("CI_zone_min", 2.0))
@@ -614,7 +695,13 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
     Tref_K = p["Tref_C"] + 273.15
     RH_ref = p["RH_ref"]
 
-    # 1. Endogenous Ethylene
+    # 1. Endogenous & Wound Ethylene
+    k_heal = K_HEAL
+    if wound_eth_factor > 0.0 and damage > 0.0:
+        E_wound = wound_eth_factor * damage * np.exp(-k_heal * t)
+    else:
+        E_wound = np.zeros_like(t)
+
     E_int = np.zeros_like(t)
     E_int[0] = float(p["E0_int"])
     Ea_E_J = float(p["Ea_E_J"])
@@ -625,7 +712,7 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
     E_auto = float(p["E_auto"])
     E_ext_shift = float(p["E_ext_shift"])
 
-    t0_eff = E_t0 - E_ext_shift * np.log1p(np.maximum(0.0, E_ext_ext))
+    t0_eff = E_t0 - E_ext_shift * np.log1p(np.maximum(0.0, E_ext_ext + E_wound))
     prod_T = k_temp_scaling(Ea_E_J, T_K, Tref_K)
 
     for i in range(1, len(t)):
@@ -634,14 +721,15 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         dE = (prod * (1.0 + E_auto * E_int[i-1]) - E_decay * E_int[i-1]) * dt
         E_int[i] = max(0.0, E_int[i-1] + dE)
 
-    E_total = E_ext_ext + E_int
+    E_total = E_ext_ext + E_int + E_wound
 
-    # 2. Firmness ODE (with Packaging Factor)
+    # 2. Firmness ODE (with Packaging, Calibre & Mechanical Trauma Factors)
     kT_firm = p["k_firm_ref"] * k_temp_scaling(p["Ea_J"], T_K, Tref_K)
     firmness = np.zeros_like(t)
     firmness_min = float(p["firmness_min"])
     firmness[0] = max(firmness_min + 1e-6, float(firmness_0_user))
     alpha_E = float(p.get("alpha_E", 0.1))
+    beta_RH_eff = float(p["beta_RH"]) / calibre_scale
 
     for i in range(1, len(t)):
         pkg_method = pkg_ext[i-1]
@@ -650,8 +738,9 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
 
         kE = (1.0 + alpha_E * E_total[i-1])
         RH_deficit = max(0.0, (RH_ref - RH_pct_ext[i-1]) / 100.0)
-        kRH = (1.0 + p["beta_RH"] * RH_deficit * fator_embalagem)
-        k = kT_firm[i-1] * resp_factor * kRH * kE
+        kRH = (1.0 + beta_RH_eff * RH_deficit * fator_embalagem)
+        wound_mech = 1.0 + 0.35 * eff_damage * math.exp(-k_heal * t[i-1])
+        k = kT_firm[i-1] * resp_factor * kRH * kE * wound_mech
         dD = (-k * (firmness[i-1] - firmness_min)) * dt
         firmness[i] = max(firmness_min, firmness[i-1] + dD)
 
@@ -683,7 +772,12 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
             brix[i] = max(brix_min, brix[i-1] + db)
 
     # 4. Mold Development, Cold Injury & Physical Shelf Life Cap
-    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
+    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(
+        t, T_c_ext, RH_pct_ext, p, dt,
+        calibre_scale=calibre_scale,
+        handling_damage=damage,
+        eff_damage=eff_damage,
+    )
 
     SL_ref = float(p.get("SL_ref", 60.0))
     consumed_SL = np.zeros_like(t)
@@ -711,7 +805,7 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         resp_factor = 0.5 + 0.5 * fator_embalagem
         RH_deficit = max(0.0, (RH_ref - RH_pct_ext[i-1]) / 100.0)
         r_T_SL = k_temp_scaling(float(p.get("Ea_SL_J", 45000)), T_K[i-1], Tref_K) * resp_factor
-        r_RH_SL = 1.0 + 0.5 * RH_deficit * fator_embalagem
+        r_RH_SL = 1.0 + (0.5 / calibre_scale) * RH_deficit * fator_embalagem
         ci_stress_factor = 1.0 + (CI_sl_stress - 1.0) * cold_injury[i-1]
         consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_RH_SL * ci_stress_factor) * dt
 
@@ -789,7 +883,10 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         "point_a_day_int": point_a_day_int,
         "point_b_day_int": point_b_day_int,
         "min_quality_threshold": min_quality,
-        "mold_limit_threshold": mold_limit
+        "mold_limit_threshold": mold_limit,
+        "calibre_scale": float(calibre_scale),
+        "handling_damage": float(damage),
+        "wound_ethylene": E_wound[:plot_len].tolist()
     }
 
     return final_quality, commercial_remaining, biological_remaining, float(firmness[req_len - 1]), float(brix[req_len - 1]), float(point_a_day), float(point_b_day), arrays_dict
@@ -802,7 +899,9 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
                                  firmness_0_user: float, brix_0_user: float, acidity_0_user: float,
                                  packaging_methods: Optional[list[str]] = None,
                                  current_owner_type: Optional[str] = "Retailer (Grocery Store)",
-                                 dt: float = 0.05, custom_preset: dict = None):
+                                 dt: float = 0.05, custom_preset: dict = None,
+                                 caliber_mm: Optional[float] = None,
+                                 handling_damage: float = 0.0):
     R = 8.314
 
     def k_temp_scaling(Ea, T, Tref):
@@ -814,6 +913,9 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         return es - ea
 
     p = custom_preset if custom_preset is not None else PRESETS[fruit_key]
+    calibre_scale, damage, eff_damage, touch_sens, wound_eth_factor = resolve_calibre_and_touch(
+        fruit_key, p, caliber_mm, handling_damage
+    )
     is_climacteric = bool(p.get("is_climacteric", True))
     CI_type = p.get("CI_type", "threshold")
     CI_zone_min = float(p.get("CI_zone_min", 2.0))
@@ -886,6 +988,15 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
     consumed_SL = np.zeros_like(t)
     cold_injury = np.zeros_like(t)
 
+    # Etileno de Ferida & Dano Mecânico
+    k_heal = K_HEAL
+    alpha_E = float(p.get("alpha_E", 0.1))
+    if wound_eth_factor > 0.0 and damage > 0.0:
+        E_wound = wound_eth_factor * damage * np.exp(-k_heal * t)
+    else:
+        E_wound = np.zeros_like(t)
+    beta_RH_eff = float(p.get("beta_RH", 1.0)) / calibre_scale
+
     for i in range(1, len(t)):
         # Acumulação de Dano por Frio (Cold Injury)
         if CI_type == "zone":
@@ -909,16 +1020,18 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         VPD_efetivo = VPD_excess * fator_embalagem
         resp_factor = 0.5 + 0.5 * fator_embalagem
         mat_factor = (1.0 + 0.2 * min(2.0, TT[i-1] / max(1e-6, TT_ref))) if is_climacteric else 1.0
+        wound_mech = 1.0 + 0.35 * eff_damage * math.exp(-k_heal * t[i-1])
+        k_wound_E = 1.0 + alpha_E * E_wound[i-1]
 
         # Firmness
-        k_VPD_firm = 1.0 + p.get("beta_RH", 1.0) * VPD_efetivo
-        dD = (-kT_firm[i-1] * resp_factor * k_VPD_firm * (firmness[i-1] - firmness_min)) * dt
+        k_VPD_firm = 1.0 + beta_RH_eff * VPD_efetivo
+        dD = (-kT_firm[i-1] * resp_factor * k_VPD_firm * k_wound_E * wound_mech * (firmness[i-1] - firmness_min)) * dt
         firmness[i] = max(firmness_min, firmness[i-1] + dD)
 
         # Brix
         if is_climacteric:
             r_VPD_brix = max(0, 1.0 - 0.2 * VPD_efetivo)
-            r_brix_mod = r0 * rT[i-1] * r_VPD_brix * resp_factor * mat_factor
+            r_brix_mod = r0 * rT[i-1] * r_VPD_brix * resp_factor * mat_factor * (1.0 + 0.25 * E_wound[i-1])
             x = max(0.01, brix[i-1] - brix_min)
             K = max(1e-6, (brix_max - brix_min))
             db = (r_brix_mod * x * (1.0 - x / K)) * dt
@@ -929,19 +1042,24 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
             brix[i] = max(brix_min, brix[i-1] + db)
 
         # Acidity
-        dA = (-kT_acidity[i-1] * resp_factor * mat_factor * (acidity[i-1] - acidity_min)) * dt
+        dA = (-kT_acidity[i-1] * resp_factor * mat_factor * (1.0 + 0.25 * E_wound[i-1]) * (acidity[i-1] - acidity_min)) * dt
         acidity[i] = max(acidity_min, acidity[i-1] + dA)
 
         # Physical Shelf Life Cap (with Cold Stress Factor)
         r_T_SL = k_temp_scaling(float(p.get("Ea_SL_J", 45000)), T_K[i-1], Tref_K) * resp_factor
-        r_VPD_SL = 1.0 + 0.5 * VPD_efetivo
+        r_VPD_SL = 1.0 + (0.5 / calibre_scale) * VPD_efetivo
         ci_stress_factor = 1.0 + (CI_sl_stress - 1.0) * cold_injury[i-1]
         consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_VPD_SL * ci_stress_factor) * dt
 
     remaining_SL_fisica_cap = np.maximum(0, SL_ref - consumed_SL)
 
     # 4. Mold Development (Thermal Inertia, Dew Point Condensation & Spore Latency)
-    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
+    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(
+        t, T_c_ext, RH_pct_ext, p, dt,
+        calibre_scale=calibre_scale,
+        handling_damage=damage,
+        eff_damage=eff_damage,
+    )
     mold_penalty = float(p["mold_max_penalty"]) * mold
 
     # 5. Continuous Smooth Quality (0-100) & Biological Sanity Synchronization
@@ -1023,7 +1141,10 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         "point_a_day_int": point_a_day_int,
         "point_b_day_int": point_b_day_int,
         "min_quality_threshold": min_quality,
-        "mold_limit_threshold": mold_limit
+        "mold_limit_threshold": mold_limit,
+        "calibre_scale": float(calibre_scale),
+        "handling_damage": float(damage),
+        "wound_ethylene": E_wound[:plot_len].tolist()
     }
 
     return final_quality, commercial_remaining, biological_remaining, float(firmness[req_len - 1]), float(brix[req_len - 1]), float(point_a_day), float(point_b_day), arrays_dict
@@ -1047,6 +1168,7 @@ _current_operation = {
 class InitialMetrics(BaseModel):
     soluble_solids_brix: Optional[float] = None
     caliber_mm: Optional[float] = None
+    handling_damage: Optional[float] = 0.0
     quality_score: Optional[int] = None
     waste_kg: Optional[float] = None
     expiration_date: Optional[str] = None
@@ -1188,6 +1310,8 @@ def forecast(request: LifecycleDataRequest, client_id: str = "streamlit-ui", sto
         b0 = request.lot_identification.initial_metrics.soluble_solids_brix or preset["brix_0_default"]
         f0 = request.lot_identification.initial_metrics.firmness or preset["firmness_0_default"]
         a0 = request.lot_identification.initial_metrics.acidity or preset.get("acidity_0_default", 0.5)
+        caliber_mm = request.lot_identification.initial_metrics.caliber_mm
+        handling_damage = request.lot_identification.initial_metrics.handling_damage or 0.0
 
         if has_any_ethylene:
             algo = "ode_academic"
@@ -1200,7 +1324,9 @@ def forecast(request: LifecycleDataRequest, client_id: str = "streamlit-ui", sto
                 firmness_0_user=f0,
                 brix_0_user=b0,
                 packaging_methods=packaging_methods,
-                current_owner_type=owner_type
+                current_owner_type=owner_type,
+                caliber_mm=caliber_mm,
+                handling_damage=handling_damage
             )
         else:
             algo = "ode_new"
@@ -1213,7 +1339,9 @@ def forecast(request: LifecycleDataRequest, client_id: str = "streamlit-ui", sto
                 brix_0_user=b0,
                 acidity_0_user=a0,
                 packaging_methods=packaging_methods,
-                current_owner_type=owner_type
+                current_owner_type=owner_type,
+                caliber_mm=caliber_mm,
+                handling_damage=handling_damage
             )
 
         return ForecastResponse(
