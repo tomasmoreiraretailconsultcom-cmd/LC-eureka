@@ -972,8 +972,20 @@ with col_right:
             if "temperature" in cdata:
                 fig_env.add_trace(go.Scatter(
                     x=t_arr, y=cdata["temperature"],
-                    mode='lines', name='Temperatura (°C)',
+                    mode='lines', name='Temp. Ar (°C)',
                     line=dict(color='#7C3AED', width=2.2)
+                ), secondary_y=False)
+            if "fruit_temperature" in cdata:
+                fig_env.add_trace(go.Scatter(
+                    x=t_arr, y=cdata["fruit_temperature"],
+                    mode='lines', name='Temp. Fruto (°C)',
+                    line=dict(color='#EA580C', width=2.4)
+                ), secondary_y=False)
+            if "dew_point" in cdata:
+                fig_env.add_trace(go.Scatter(
+                    x=t_arr, y=cdata["dew_point"],
+                    mode='lines', name='Ponto de Orvalho (°C)',
+                    line=dict(color='#0D9488', width=2.0, dash='dash')
                 ), secondary_y=False)
             if "humidity" in cdata:
                 fig_env.add_trace(go.Scatter(
@@ -984,7 +996,8 @@ with col_right:
             fig_env.update_layout(
                 height=300, xaxis_title="Dias", plot_bgcolor="#FFFFFF",
                 margin=dict(l=20, r=20, t=25, b=20),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                hovermode="x unified"
             )
             fig_env.update_yaxes(title_text="Temperatura (°C)", secondary_y=False)
             fig_env.update_yaxes(title_text="Humidade (%)", secondary_y=True, range=[0, 105])
@@ -997,6 +1010,12 @@ with col_right:
                     x=t_arr, y=[m*100 for m in cdata["mold"]],
                     mode='lines', name='Incidência de Bolor (%)',
                     line=dict(color='#475569', width=2.5)
+                ), secondary_y=False)
+            if "mold_lag_progress" in cdata:
+                fig_bio.add_trace(go.Scatter(
+                    x=t_arr, y=[lp*100 for lp in cdata["mold_lag_progress"]],
+                    mode='lines', name='Latência / Ativação do Esporo (%)',
+                    line=dict(color='#E11D48', width=2.2, dash='dash')
                 ), secondary_y=False)
             if "cold_injury" in cdata and any(ci > 0.001 for ci in cdata["cold_injury"]):
                 label_ci = "Dano por Frio / Lanosidade (%)" if preset_data.get("CI_type") == "zone" else "Dano por Frio / Chilling (%)"
@@ -1014,9 +1033,10 @@ with col_right:
             fig_bio.update_layout(
                 height=300, xaxis_title="Dias", plot_bgcolor="#FFFFFF",
                 margin=dict(l=20, r=20, t=25, b=20),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                hovermode="x unified"
             )
-            fig_bio.update_yaxes(title_text="Bolor / Chilling (%)", secondary_y=False, rangemode="tozero")
+            fig_bio.update_yaxes(title_text="Bolor / Latência / Chilling (%)", secondary_y=False, rangemode="tozero")
             fig_bio.update_yaxes(title_text="Etileno (ppm)", secondary_y=True, rangemode="tozero")
             st.plotly_chart(fig_bio, use_container_width=True)
 

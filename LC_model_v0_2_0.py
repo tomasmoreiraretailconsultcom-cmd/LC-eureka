@@ -504,6 +504,9 @@ def simulate_mold_with_condensation_and_latency(
     water_film_arr = np.zeros_like(t)
     lag_progress_arr = np.zeros_like(t)
 
+    gamma_arr = (17.27 * T_c_ext) / (237.3 + T_c_ext) + np.log(np.maximum(1e-4, RH_pct_ext / 100.0))
+    T_dew_arr = (237.3 * gamma_arr) / (17.27 - gamma_arr)
+
     water_film = 0.0
     lag_progress = 0.0
 
@@ -515,8 +518,7 @@ def simulate_mold_with_condensation_and_latency(
         T_fruto[i] = T_ar - (T_ar - T_fruto[i - 1]) * math.exp(-dt / max(1e-4, tau_therm))
 
         # 2. Ponto de Orvalho (Magnus-Tetens)
-        gamma = (17.27 * T_ar) / (237.3 + T_ar) + math.log(max(1e-4, RH_ar / 100.0))
-        T_dew = (237.3 * gamma) / (17.27 - gamma)
+        T_dew = float(T_dew_arr[i - 1])
 
         # 3. Deteção de Condensação na Casca
         if T_fruto[i - 1] <= T_dew:
@@ -552,7 +554,7 @@ def simulate_mold_with_condensation_and_latency(
         water_film_arr[i] = water_film
         lag_progress_arr[i] = lag_progress
 
-    return mold, T_fruto, water_film_arr, lag_progress_arr
+    return mold, T_fruto, T_dew_arr, water_film_arr, lag_progress_arr
 
 # =============================================================================
 # 3. MODEL 1: WITH ETHYLENE (Prof. Luís Paulo - 2D Stakeholder Quality)
@@ -681,7 +683,7 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
             brix[i] = max(brix_min, brix[i-1] + db)
 
     # 4. Mold Development, Cold Injury & Physical Shelf Life Cap
-    mold, _, _, _ = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
+    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
 
     SL_ref = float(p.get("SL_ref", 60.0))
     consumed_SL = np.zeros_like(t)
@@ -775,9 +777,12 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         "firmness": firmness[:plot_len].tolist(),
         "brix": brix[:plot_len].tolist(),
         "mold": mold[:plot_len].tolist(),
+        "mold_lag_progress": np.minimum(1.0, lag_progress_arr[:plot_len]).tolist(),
         "cold_injury": cold_injury[:plot_len].tolist(),
         "ethylene": E_total[:plot_len].tolist(),
         "temperature": T_c_ext[:plot_len].tolist(),
+        "fruit_temperature": T_fruto[:plot_len].tolist(),
+        "dew_point": T_dew_arr[:plot_len].tolist(),
         "humidity": RH_pct_ext[:plot_len].tolist(),
         "point_a_day": float(point_a_day),
         "point_b_day": float(point_b_day),
@@ -936,7 +941,7 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
     remaining_SL_fisica_cap = np.maximum(0, SL_ref - consumed_SL)
 
     # 4. Mold Development (Thermal Inertia, Dew Point Condensation & Spore Latency)
-    mold, _, _, _ = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
+    mold, T_fruto, T_dew_arr, _, lag_progress_arr = simulate_mold_with_condensation_and_latency(t, T_c_ext, RH_pct_ext, p, dt)
     mold_penalty = float(p["mold_max_penalty"]) * mold
 
     # 5. Continuous Smooth Quality (0-100) & Biological Sanity Synchronization
@@ -1007,8 +1012,11 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         "acidity": acidity[:plot_len].tolist(),
         "ratio": maturation_index[:plot_len].tolist(),
         "mold": mold[:plot_len].tolist(),
+        "mold_lag_progress": np.minimum(1.0, lag_progress_arr[:plot_len]).tolist(),
         "cold_injury": cold_injury[:plot_len].tolist(),
         "temperature": T_c_ext[:plot_len].tolist(),
+        "fruit_temperature": T_fruto[:plot_len].tolist(),
+        "dew_point": T_dew_arr[:plot_len].tolist(),
         "humidity": RH_pct_ext[:plot_len].tolist(),
         "point_a_day": float(point_a_day),
         "point_b_day": float(point_b_day),
