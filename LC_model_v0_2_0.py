@@ -624,8 +624,11 @@ def simulate_mold_with_condensation_and_latency(
             d_lag = (1.0 / max(0.05, lag_eff)) * k_lag_T * water_boost * dt
             lag_progress = min(100.0, lag_progress + d_lag)
 
-        lag_p4 = lag_progress ** 4
-        fator_latencia = lag_p4 / (1.0 + lag_p4)
+        if lag_progress < 1.0:
+            fator_latencia = 0.0
+        else:
+            # Rampa suave pós-germinação (0.0 em lag=1.0 -> ~0.78 em lag=1.5 -> ~0.95 em lag=2.0)
+            fator_latencia = 1.0 - math.exp(-3.0 * (lag_progress - 1.0))
 
         # 5. Taxa de Bolor Ativa (Arrhenius à temperatura do fruto, humidade efetiva e latência)
         mold_T_f = math.exp((-Ea_mold_J / R) * (1.0 / T_K_fruto - 1.0 / Tref_K))
