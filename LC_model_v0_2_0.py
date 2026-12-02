@@ -107,8 +107,10 @@ DEFAULT_TOUCH_CONFIG = {
 }
 
 # Constantes físicas de dano mecânico / ferida
-K_WOUND = 2.0   # Amplificação da taxa de propagação fúngica na ferida (κ_wound base)
-K_HEAL = 0.4    # Taxa de cicatrização / decaimento do pico de etileno de ferida (dia^-1)
+K_WOUND = 2.0             # Amplificação da taxa de propagação fúngica na ferida (κ_wound base)
+K_HEAL = 0.4              # Taxa de cicatrização / decaimento do pico de etileno de ferida (dia^-1)
+WOUND_RH_THRESHOLD = 0.25 # Limiar mínimo de handling_damage para gerar microambiente húmido
+K_WOUND_DRY = 2.5         # Taxa de secagem evaporativa da ferida por défice de HR (dia^-1)
 
 # Unified Physical Presets per Fruit
 PRESETS = {
@@ -579,6 +581,12 @@ def simulate_mold_with_condensation_and_latency(
 
     water_film = 0.0
     lag_progress = 0.0
+    if damage > WOUND_RH_THRESHOLD and eff_damage > 0.0:
+        open_damage = (damage - WOUND_RH_THRESHOLD) / (1.0 - WOUND_RH_THRESHOLD)
+        eff_open = open_damage * (eff_damage / damage)
+        wound_wetness = min(1.0, 0.75 * eff_open)
+    else:
+        wound_wetness = 0.0
 
     for i in range(1, len(t)):
         T_ar = float(T_c_ext[i - 1])
@@ -600,11 +608,13 @@ def simulate_mold_with_condensation_and_latency(
         else:
             RH_eff = RH_ar
 
-        # Microambiente húmido na ferida mecânica (destrava latência e crescimento em ar seco)
-        if damage > 0.0 and eff_damage > 0.0:
-            wound_wetness = min(1.0, 0.5 * eff_damage)
-            RH_wound = RH_mold_thr + (100.0 - RH_mold_thr) * wound_wetness
+        # Microambiente húmido na ferida aberta (interpolado a partir de RH_ar, com cicatrização e secagem)
+        if wound_wetness > 1e-4:
+            RH_wound = RH_ar + (100.0 - RH_ar) * wound_wetness
             RH_eff = max(RH_eff, RH_wound)
+            dry_deficit = max(0.0, (100.0 - RH_ar) / 100.0)
+            k_wound_decay = K_HEAL + K_WOUND_DRY * dry_deficit
+            wound_wetness *= math.exp(-k_wound_decay * dt)
 
         # 4. Relógio de Latência do Esporo (à temperatura real da casca/fruto)
         T_K_fruto = T_fruto[i - 1] + 273.15
