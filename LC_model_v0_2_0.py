@@ -111,6 +111,8 @@ K_WOUND = 2.0             # Amplificação da taxa de propagação fúngica na f
 K_HEAL = 0.4              # Taxa de cicatrização / decaimento do pico de etileno de ferida (dia^-1)
 WOUND_RH_THRESHOLD = 0.25 # Limiar mínimo de handling_damage para gerar microambiente húmido
 K_WOUND_DRY = 2.5         # Taxa de secagem evaporativa da ferida por défice de HR (dia^-1)
+K_MECH_SL = 0.25          # Aceleração do desgaste fisiológico (consumed_SL) por unidade de eff_damage
+K_BRUISE_QUAL = 0.20      # Penalização comercial máxima de pisadura na qualidade em damage=1.0 (-20%)
 
 # Unified Physical Presets per Fruit
 PRESETS = {
@@ -794,6 +796,7 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
 
     SL_ref = float(p.get("SL_ref", 60.0))
     consumed_SL = np.zeros_like(t)
+    mech_sl_stress = 1.0 + K_MECH_SL * eff_damage
 
     cold_injury = np.zeros_like(t)
     for i in range(1, len(t)):
@@ -820,7 +823,7 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
         r_T_SL = k_temp_scaling(float(p.get("Ea_SL_J", 45000)), T_K[i-1], Tref_K) * resp_factor
         r_RH_SL = 1.0 + (0.5 / calibre_scale) * RH_deficit * fator_embalagem
         ci_stress_factor = 1.0 + (CI_sl_stress - 1.0) * cold_injury[i-1]
-        consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_RH_SL * ci_stress_factor) * dt
+        consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_RH_SL * ci_stress_factor * mech_sl_stress) * dt
 
     remaining_SL_fisica_cap = np.maximum(0, SL_ref - consumed_SL)
 
@@ -843,9 +846,12 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
 
     # Fator de Penalização de Frio (Cold Injury)
     ci_factor = np.maximum(0.0, 1.0 - (CI_max_penalty * cold_injury))
+
+    # Penalização Comercial de Pisadura (dano visual por manuseamento)
+    bruise_factor = max(0.0, 1.0 - K_BRUISE_QUAL * damage)
     
     # Qualidade Global Integrada
-    quality = np.maximum(0.0, np.minimum(100.0, quality_raw * sanity_factor * cap_decay * ci_factor))
+    quality = np.maximum(0.0, np.minimum(100.0, quality_raw * sanity_factor * cap_decay * ci_factor * bruise_factor))
 
     # 6. Milestone Points Calculation
     # Point A: Commercial Life Limit (The last day the fruit meets commercial standards before permanent expiration)
@@ -999,6 +1005,7 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
 
     SL_ref = float(p.get("SL_ref", 30))
     consumed_SL = np.zeros_like(t)
+    mech_sl_stress = 1.0 + K_MECH_SL * eff_damage
     cold_injury = np.zeros_like(t)
 
     # Etileno de Ferida & Dano Mecânico
@@ -1062,7 +1069,7 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         r_T_SL = k_temp_scaling(float(p.get("Ea_SL_J", 45000)), T_K[i-1], Tref_K) * resp_factor
         r_VPD_SL = 1.0 + (0.5 / calibre_scale) * VPD_efetivo
         ci_stress_factor = 1.0 + (CI_sl_stress - 1.0) * cold_injury[i-1]
-        consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_VPD_SL * ci_stress_factor) * dt
+        consumed_SL[i] = consumed_SL[i-1] + (r_T_SL * r_VPD_SL * ci_stress_factor * mech_sl_stress) * dt
 
     remaining_SL_fisica_cap = np.maximum(0, SL_ref - consumed_SL)
 
@@ -1100,9 +1107,12 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
 
     # Fator de Penalização de Frio (Cold Injury)
     ci_factor = np.maximum(0.0, 1.0 - (CI_max_penalty * cold_injury))
+
+    # Penalização Comercial de Pisadura (dano visual por manuseamento)
+    bruise_factor = max(0.0, 1.0 - K_BRUISE_QUAL * damage)
     
     # Qualidade Global Integrada
-    quality = np.maximum(0.0, np.minimum(100.0, quality_raw * sanity_factor * cap_decay * ci_factor))
+    quality = np.maximum(0.0, np.minimum(100.0, quality_raw * sanity_factor * cap_decay * ci_factor * bruise_factor))
 
     # 6. Milestone Points Calculation
     # Point A: Commercial Life Limit (The last day the fruit meets commercial standards before permanent expiration)
