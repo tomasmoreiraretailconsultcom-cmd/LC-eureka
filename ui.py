@@ -455,7 +455,7 @@ with col_left:
             }[v]
         )
 
-    calibre_s = caliber_val / max(1e-6, caliber_ref)
+    calibre_s = max(0.4, min(2.5, caliber_val / max(1e-6, caliber_ref)))
     if abs(calibre_s - 1.0) > 0.02 or handling_damage_val > 0.0:
         st.caption(
             f"📐 Fator Calibre: **{calibre_s:.2f}×** (ref. {caliber_ref:.0f} mm) • "
