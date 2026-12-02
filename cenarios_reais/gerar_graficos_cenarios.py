@@ -45,14 +45,15 @@ from LC_model_v0_2_0 import (
     PRESETS,
     forecast,
     LifecycleDataRequest,
-    get_stakeholder_config,
+    get_touch_calibre_defaults,
 )
 
 KG_TO_N = 9.80665
 BASE_DIR = REPO_DIR
 
-PLOT_WIDTH = 780
-PLOT_HEIGHT = 320
+PLOT_WIDTH = 900
+PLOT_HEIGHT = 300
+UI_FONT_FAMILY = "Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 
 
 def parse_any_date(val):
@@ -114,8 +115,11 @@ class PlotlyRenderer:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(
                 f'<!DOCTYPE html><html><head><meta charset="utf-8">'
+                f'<link rel="preconnect" href="https://fonts.googleapis.com">'
+                f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                f'<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
                 f'<script src="{plotly_js_url}"></script></head>'
-                f'<body style="margin:0;background:#FFFFFF;">'
+                f'<body style="margin:0;background:#FFFFFF;font-family:{UI_FONT_FAMILY};">'
                 f'<div id="gd" style="width:{self.width}px;height:{self.height}px;"></div>'
                 f'</body></html>'
             )
@@ -127,13 +131,36 @@ class PlotlyRenderer:
             await self._tab.send_command(
                 "Emulation.setDeviceMetricsOverride",
                 {
-                    "width": 1200,
-                    "height": 600,
+                    "width": 1400,
+                    "height": 800,
                     "deviceScaleFactor": self.scale,
                     "mobile": False,
                 },
             )
-            await asyncio.sleep(0.5)
+            ready = False
+            for _ in range(150):
+                res = await self._tab.send_command(
+                    "Runtime.evaluate",
+                    {"expression": "typeof window.Plotly !== 'undefined'", "returnByValue": True},
+                )
+                if ((res.get("result") or {}).get("result") or {}).get("value") is True:
+                    ready = True
+                    break
+                await asyncio.sleep(0.1)
+            if not ready:
+                raise RuntimeError("Timeout waiting for Plotly.js to load in headless browser")
+            await self._tab.send_command(
+                "Runtime.evaluate",
+                {
+                    "expression": (
+                        "Promise.race(["
+                        "document.fonts ? document.fonts.ready : Promise.resolve(), "
+                        "new Promise(function(r) { setTimeout(r, 800); })"
+                        "])"
+                    ),
+                    "awaitPromise": True,
+                },
+            )
 
         self._loop.run_until_complete(_start())
         return self
@@ -161,7 +188,10 @@ class PlotlyRenderer:
                 f"  }});"
                 f"}})()"
             )
-            await self._tab.send_command("Runtime.evaluate", {"expression": js, "awaitPromise": True})
+            eval_res = await self._tab.send_command("Runtime.evaluate", {"expression": js, "awaitPromise": True})
+            exc = (eval_res.get("result") or {}).get("exceptionDetails") or eval_res.get("exceptionDetails")
+            if exc:
+                raise RuntimeError(f"Plotly render error for {out_path}: {exc}")
             res = await self._tab.send_command(
                 "Page.captureScreenshot",
                 {
@@ -196,8 +226,15 @@ def run_model(df_cenario, fruit_key, f0, b0, a0, stakeholder="Retailer"):
     if "Segment_ID" not in df_cenario.columns:
         df_cenario["Segment_ID"] = 1
 
+    if "Date" in df_cenario.columns:
+        parsed_dates_series = df_cenario["Date"].apply(parse_any_date)
+        if parsed_dates_series.notnull().any():
+            df_cenario["Date"] = parsed_dates_series
+            df_cenario = df_cenario.sort_values("Date")
+
+    df_cenario["block"] = (df_cenario["Segment_ID"] != df_cenario["Segment_ID"].shift(1)).cumsum()
     sensor_history = []
-    for seg_id, group in df_cenario.groupby("Segment_ID", sort=False):
+    for (seg_id, _), group in df_cenario.groupby(["Segment_ID", "block"], sort=False):
         daily_readings = []
         for _, row in group.iterrows():
             r_dt = parse_any_date(row.get("Date"))
@@ -227,6 +264,7 @@ def run_model(df_cenario, fruit_key, f0, b0, a0, stakeholder="Retailer"):
         })
 
     total_days = sum(sh["total_days_recorded"] for sh in sensor_history)
+    caliber_ref = float(get_touch_calibre_defaults(fruit_key, PRESETS[fruit_key])["calibre_ref_mm"])
     payload = {
         "version": "1.0",
         "export_metadata": {
@@ -249,13 +287,15 @@ def run_model(df_cenario, fruit_key, f0, b0, a0, stakeholder="Retailer"):
                 "soluble_solids_brix": float(b0),
                 "firmness": float(f0),
                 "acidity": float(a0),
+                "caliber_mm": caliber_ref,
+                "handling_damage": 0.0,
             },
         },
         "meteorology_and_imputation_strategy": {
             "json_fallback_mode": "IPMA",
             "fixed_temperature_celsius": 4.0,
             "fixed_humidity_percent": 90.0,
-            "fixed_ethylene_ppm": 0.0,
+            "fixed_ethylene_ppm": 0.05,
         },
         "sensor_history_by_warehouse": sensor_history,
         "plot_info": True,
@@ -265,26 +305,9 @@ def run_model(df_cenario, fruit_key, f0, b0, a0, stakeholder="Retailer"):
     return res.model_dump()
 
 
-def build_quality_figure(t_arr, q_arr, min_qual, stakeholder, total_days, pt_a, pt_b):
+def build_quality_figure(t_arr, q_arr, total_days, pt_a, pt_b):
     """Replica fielmente o gráfico de qualidade da plataforma ui.py."""
     fig_q = go.Figure()
-
-    # Shaded Background Zones
-    fig_q.add_hrect(
-        y0=min_qual, y1=105,
-        fillcolor="rgba(16, 185, 129, 0.05)",
-        layer="below", line_width=0,
-    )
-    fig_q.add_hrect(
-        y0=30, y1=min_qual,
-        fillcolor="rgba(245, 158, 11, 0.04)",
-        layer="below", line_width=0,
-    )
-    fig_q.add_hrect(
-        y0=-12, y1=30,
-        fillcolor="rgba(239, 68, 68, 0.04)",
-        layer="below", line_width=0,
-    )
 
     # Continuous Smooth Quality Curve
     fig_q.add_trace(go.Scatter(
@@ -294,17 +317,6 @@ def build_quality_figure(t_arr, q_arr, min_qual, stakeholder, total_days, pt_a, 
         name="Índice de Qualidade (%)",
         line=dict(color="#2563EB", width=3.5),
     ))
-
-    # Stakeholder Threshold Dashed Line
-    fig_q.add_hline(
-        y=min_qual,
-        line_dash="dash",
-        line_color="#059669",
-        line_width=1.8,
-        annotation_text=f"Limiar Mínimo {stakeholder} ({min_qual:.0f}%)",
-        annotation_position="top right",
-        annotation_font=dict(color="#059669", size=11, family="Plus Jakarta Sans"),
-    )
 
     # Today Vertical Marker
     fig_q.add_vline(
@@ -324,10 +336,10 @@ def build_quality_figure(t_arr, q_arr, min_qual, stakeholder, total_days, pt_a, 
             x=[pt_a],
             y=[q_arr[idx_a]],
             mode="markers+text",
-            name=f"🟢 Ponto A: Fim Vida Comercial (Dia {int(round(pt_a))})",
-            text=[f"🟢 Ponto A (Dia {int(round(pt_a))})"],
+            name=f"Ponto A: Fim Vida Comercial (Dia {int(round(pt_a))})",
+            text=[f"Ponto A (Dia {int(round(pt_a))})"],
             textposition="top center",
-            textfont=dict(family="Plus Jakarta Sans", size=11, color="#065F46"),
+            textfont=dict(family=UI_FONT_FAMILY, size=11, color="#065F46"),
             marker=dict(color="#059669", size=14, symbol="circle", line=dict(color="#FFFFFF", width=2.5)),
             cliponaxis=False,
         ))
@@ -338,51 +350,54 @@ def build_quality_figure(t_arr, q_arr, min_qual, stakeholder, total_days, pt_a, 
             x=[pt_b],
             y=[0],
             mode="markers+text",
-            name=f"🔴 Ponto B: Fim Biológico (Dia {int(round(pt_b))})",
-            text=[f"🔴 Ponto B (Dia {int(round(pt_b))})"],
+            name=f"Ponto B: Fim Biológico (Dia {int(round(pt_b))})",
+            text=[f"Ponto B (Dia {int(round(pt_b))})"],
             textposition="bottom center",
-            textfont=dict(family="Plus Jakarta Sans", size=11, color="#991B1B"),
+            textfont=dict(family=UI_FONT_FAMILY, size=11, color="#991B1B"),
             marker=dict(color="#DC2626", size=14, symbol="diamond", line=dict(color="#FFFFFF", width=2.5)),
             cliponaxis=False,
         ))
 
     fig_q.update_layout(
+        template="plotly_white",
+        font=dict(family=UI_FONT_FAMILY, color="#0F172A"),
         title=dict(
             text="<b>Trajetória Contínua da Qualidade & Marcos Críticos de Decisão</b>",
-            font=dict(size=15, color="#0F172A", family="Plus Jakarta Sans"),
+            font=dict(size=15, color="#0F172A", family=UI_FONT_FAMILY),
             x=0.02,
             xanchor="left",
-            y=0.97,
+            y=0.96,
             yanchor="top",
         ),
-        height=480,
+        height=450,
         xaxis=dict(
             title="<b>Tempo Total Decorrido (Dias de Armazenamento & Prateleira)</b>",
-            range=[0, max(float(t_arr[-1]), 1.0) * 1.06],
             rangemode="tozero",
             showgrid=True,
             gridcolor="#F1F5F9",
+            zeroline=False,
             automargin=True,
         ),
         yaxis=dict(
             title="<b>Qualidade Comercial (%)</b>",
-            range=[-12, 108],
+            range=[-2, 105],
             rangemode="tozero",
             showgrid=True,
             gridcolor="#F1F5F9",
+            zeroline=False,
             automargin=True,
         ),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
-            xanchor="left",
-            x=0.0,
+            xanchor="right",
+            x=1,
             font=dict(size=10.5),
         ),
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        margin=dict(l=65, r=40, t=95, b=60),
+        margin=dict(l=65, r=30, t=82, b=55),
     )
     return fig_q
 
@@ -409,7 +424,7 @@ def _add_mae_annotation(fig, mae, unit=""):
         xanchor="left",
         yanchor="bottom",
         showarrow=False,
-        font=dict(size=11, color="#0F172A"),
+        font=dict(size=11, color="#0F172A", family=UI_FONT_FAMILY),
         bgcolor="#F8FAFC",
         bordercolor="#CBD5E1",
         borderwidth=1,
@@ -453,14 +468,16 @@ def build_firmness_figure(t_arr, cdata, fx, fy, threshold, x_max=None, mae=None)
     )
     _add_mae_annotation(fig_f, mae, unit="N")
     fig_f.update_layout(
-        showlegend=False,
+        template="plotly_white",
+        height=300,
+        font=dict(family=UI_FONT_FAMILY, color="#0F172A"),
         xaxis_title="Dias",
         yaxis_title="Firmeza (Newtons)",
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        margin=dict(l=55, r=30, t=38, b=45),
-        yaxis=dict(rangemode="tozero", gridcolor="#E2E8F0"),
-        xaxis=dict(range=[0, max(float(x_end), 1.0)], rangemode="tozero", gridcolor="#E2E8F0"),
+        margin=dict(l=55, r=25, t=42, b=45),
+        yaxis=dict(rangemode="tozero", gridcolor="#F1F5F9", zeroline=False),
+        xaxis=dict(range=[0, max(float(x_end), 1.0)], rangemode="tozero", gridcolor="#F1F5F9", zeroline=False),
     )
     return fig_f
 
@@ -528,15 +545,18 @@ def build_chem_figure(t_arr, cdata, bx, by, ax, ay, active="brix", x_max=None, m
     unit = "°Bx" if active == "brix" else "%"
     _add_mae_annotation(fig_chem, mae, unit=unit)
     fig_chem.update_layout(
+        template="plotly_white",
+        height=300,
+        font=dict(family=UI_FONT_FAMILY, color="#0F172A"),
         xaxis_title="Dias",
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        margin=dict(l=55, r=55, t=42, b=45),
+        margin=dict(l=55, r=55, t=48, b=45),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        xaxis=dict(range=[0, max(float(x_end), 1.0)], rangemode="tozero", gridcolor="#E2E8F0"),
+        xaxis=dict(range=[0, max(float(x_end), 1.0)], rangemode="tozero", gridcolor="#F1F5F9", zeroline=False),
     )
-    fig_chem.update_yaxes(title_text="Açúcares (°Bx)", secondary_y=False, rangemode="tozero", gridcolor="#E2E8F0")
-    fig_chem.update_yaxes(title_text="Acidez (%)", secondary_y=True, rangemode="tozero", showgrid=False)
+    fig_chem.update_yaxes(title_text="Açúcares (°Bx)", secondary_y=False, rangemode="tozero", gridcolor="#F1F5F9", zeroline=False)
+    fig_chem.update_yaxes(title_text="Acidez (%)", secondary_y=True, rangemode="tozero", showgrid=False, zeroline=False)
     return fig_chem
 
 
@@ -607,21 +627,17 @@ def evaluate_and_save_case(
         return errs
 
     if "quality" in cdata:
-        st_cfg = get_stakeholder_config(fruit_key, stakeholder)
-        min_qual = float(st_cfg["min_quality"])
         total_days = len(df_cenario)
         pt_a = float(res.get("point_a_day", 0.0))
         pt_b = float(res.get("point_b_day", 0.0))
         fig_q = build_quality_figure(
             t_arr,
             cdata["quality"],
-            min_qual,
-            stakeholder,
             total_days,
             pt_a,
             pt_b,
         )
-        renderer.save_png(fig_q, os.path.join(out_dir, "qualidade.png"), width=1050, height=480)
+        renderer.save_png(fig_q, os.path.join(out_dir, "qualidade.png"), width=1050, height=450)
 
     fx, fy = _xy("firmness")
     bx, by = _xy("brix")
