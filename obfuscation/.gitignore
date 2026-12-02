@@ -1,0 +1,11 @@
+# Generated datasets and private training checkpoints
+data/
+*.npz
+*.pt
+*.onnx
+artifacts/eval_report.json
+artifacts/scenario_comparison.csv
+artifacts/train_metrics.json
+artifacts/export_manifest.json
+__pycache__/
+*.pyc

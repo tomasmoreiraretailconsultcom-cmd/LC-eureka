@@ -6,3 +6,7 @@ fastapi
 uvicorn
 pydantic
 openpyxl
+torch
+onnx
+onnxscript
+onnxruntime
