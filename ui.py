@@ -1014,12 +1014,16 @@ with col_right:
                 ), secondary_y=True)
             fig_env.update_layout(
                 height=300, xaxis_title="Dias", plot_bgcolor="#FFFFFF",
-                margin=dict(l=20, r=20, t=25, b=20),
+                margin=dict(l=20, r=20, t=40, b=20),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
                 hovermode="x unified"
             )
-            fig_env.update_yaxes(title_text="Temperatura (°C)", secondary_y=False)
-            fig_env.update_yaxes(title_text="Humidade (%)", secondary_y=True, range=[0, 105])
+            temp_vals = [v for k in ("temperature", "fruit_temperature", "dew_point") for v in cdata.get(k, [])]
+            if temp_vals and (max(temp_vals) - min(temp_vals) < 2.0):
+                fig_env.update_yaxes(title_text="Temperatura (°C)", secondary_y=False, range=[min(temp_vals) - 2.0, max(temp_vals) + 2.0])
+            else:
+                fig_env.update_yaxes(title_text="Temperatura (°C)", secondary_y=False)
+            fig_env.update_yaxes(title_text="Humidade (%)", secondary_y=True, range=[0, 108])
             st.plotly_chart(fig_env, use_container_width=True)
 
         with tab_bio:
