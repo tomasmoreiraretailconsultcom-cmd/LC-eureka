@@ -710,8 +710,8 @@ def run_simulation_prof_luis_paulo(fruit_key: str, T_c: list[float], E_ext_ppm: 
 
     # 1. Endogenous & Wound Ethylene
     k_heal = K_HEAL
-    if wound_eth_factor > 0.0 and damage > 0.0:
-        E_wound = wound_eth_factor * damage * np.exp(-k_heal * t)
+    if wound_eth_factor > 0.0 and eff_damage > 0.0:
+        E_wound = wound_eth_factor * eff_damage * np.exp(-k_heal * t)
     else:
         E_wound = np.zeros_like(t)
 
@@ -1009,8 +1009,8 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
     # Etileno de Ferida & Dano Mecânico
     k_heal = K_HEAL
     alpha_E = float(p.get("alpha_E", 0.1))
-    if wound_eth_factor > 0.0 and damage > 0.0:
-        E_wound = wound_eth_factor * damage * np.exp(-k_heal * t)
+    if wound_eth_factor > 0.0 and eff_damage > 0.0:
+        E_wound = wound_eth_factor * eff_damage * np.exp(-k_heal * t)
     else:
         E_wound = np.zeros_like(t)
     beta_RH_eff = float(p.get("beta_RH", 1.0)) / calibre_scale
