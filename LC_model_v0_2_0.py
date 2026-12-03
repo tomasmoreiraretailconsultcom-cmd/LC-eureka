@@ -123,7 +123,7 @@ PRESETS = {
         "firmness_min": 5.24, "firmness_0_default": 45.0, "qual_firmness_threshold": 10.0,
         "acidity_0_default": 1.5, "acidity_min": 0.31, "k_acidity_ref": 0.013, "Ea_acidity_J": 55000, "qual_acidity_target": 1.0,
         "SL_ref": 115.0, "Ea_SL_J": 45000.0, "E0_int": 0.02, "Eref_prod": 0.12, "E_t0": 10, "E_g": 0.9, "E_auto": 0.35, "E_decay": 0.7, "Ea_E_J": 52000, "E_ext_shift": 2.0, "alpha_E": 2.0,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0, "mold_max_penalty": 0.65,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "senescent_firmness_collapse": 5.5,
         "thermal_inertia_h": 8.0, "dew_drying_h": 6.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0,
@@ -135,7 +135,7 @@ PRESETS = {
         "firmness_min": 2.0, "firmness_0_default": 28.0, "qual_firmness_threshold": 9.0,
         "acidity_0_default": 1.1, "acidity_min": 0.5, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 1.0,
         "SL_ref": 26.0, "Ea_SL_J": 45000.0, "E0_int": 0.03, "Eref_prod": 0.22, "E_t0": 5, "E_g": 1.2, "E_auto": 0.55, "E_decay": 0.75, "Ea_E_J": 52000, "E_ext_shift": 2.6, "alpha_E": 3.2,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.035, "mold_sens_RH": 10.0, "mold_max_penalty": 0.75,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.035, "mold_sens_RH": 10.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "senescent_firmness_collapse": 5.0,
         "thermal_inertia_h": 2.0, "dew_drying_h": 3.0, "mold_lag_days": 1.5, "Ea_lag_J": 68000.0,
@@ -175,7 +175,6 @@ PRESETS = {
         "RH_mold_thr": 95.0,
         "mold_rate_ref": 0.033,
         "mold_sens_RH": 9.5,
-        "mold_max_penalty": 0.70,
         "is_climacteric": True,
         "CI_type": "threshold",
         "CI_thr": 1.5,
@@ -198,7 +197,7 @@ PRESETS = {
         "firmness_min": 9.0, "firmness_0_default": 60.0, "qual_firmness_threshold": 28.0,
         "acidity_0_default": 0.4, "acidity_min": 0.2, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.5,
         "SL_ref": 75.0, "Ea_SL_J": 42000.0, "E0_int": 0.015, "Eref_prod": 0.18, "E_t0": 10, "E_g": 0.9, "E_auto": 0.5, "E_decay": 0.65, "Ea_E_J": 52000, "E_ext_shift": 2.2, "alpha_E": 1.3,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0, "mold_max_penalty": 0.65,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 9.0, "dew_drying_h": 2.5, "mold_lag_days": 2.8, "Ea_lag_J": 65000.0
     },
@@ -208,7 +207,7 @@ PRESETS = {
         "firmness_min": 12.0, "firmness_0_default": 72.0, "qual_firmness_threshold": 35.0,
         "acidity_0_default": 0.5, "acidity_min": 0.25, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.6,
         "SL_ref": 120.0, "Ea_SL_J": 45000.0, "E0_int": 0.01, "Eref_prod": 0.10, "E_t0": 18, "E_g": 0.6, "E_auto": 0.35, "E_decay": 0.55, "Ea_E_J": 52000, "E_ext_shift": 1.8, "alpha_E": 0.8,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.024, "mold_sens_RH": 8.0, "mold_max_penalty": 0.60,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.024, "mold_sens_RH": 8.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 10.0, "dew_drying_h": 2.5, "mold_lag_days": 3.0, "Ea_lag_J": 65000.0
     },
@@ -218,7 +217,7 @@ PRESETS = {
         "firmness_min": 15.0, "firmness_0_default": 80.0, "qual_firmness_threshold": 32.0,
         "acidity_0_default": 0.4, "acidity_min": 0.2, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.5,
         "SL_ref": 180.0, "Ea_SL_J": 60000.0, "E0_int": 0.008, "Eref_prod": 0.06, "E_t0": 25, "E_g": 0.5, "E_auto": 0.25, "E_decay": 0.45, "Ea_E_J": 52000, "E_ext_shift": 1.4, "alpha_E": 0.6,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.021, "mold_sens_RH": 8.0, "mold_max_penalty": 0.55,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.021, "mold_sens_RH": 8.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 11.0, "dew_drying_h": 2.0, "mold_lag_days": 3.2, "Ea_lag_J": 65000.0
     },
@@ -228,7 +227,7 @@ PRESETS = {
         "firmness_min": 10.0, "firmness_0_default": 65.0, "qual_firmness_threshold": 30.0,
         "acidity_0_default": 0.8, "acidity_min": 0.3, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.7,
         "SL_ref": 90.0, "E0_int": 0.01, "Eref_prod": 0.13, "E_t0": 14, "E_g": 0.7, "E_auto": 0.4, "E_decay": 0.6, "Ea_E_J": 52000, "E_ext_shift": 2.0, "alpha_E": 1.1,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0, "mold_max_penalty": 0.65,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 9.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 10.0, "dew_drying_h": 4.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0
     },
@@ -265,7 +264,6 @@ PRESETS = {
         "RH_mold_thr": 95.0,
         "mold_rate_ref": 0.027,
         "mold_sens_RH": 8.5,
-        "mold_max_penalty": 0.60,
         "is_climacteric": True,
         "CI_thr": 0.0,
         "CI_rate": 0.0,
@@ -282,7 +280,7 @@ PRESETS = {
         "firmness_min": 4.0, "firmness_0_default": 55.0, "qual_firmness_threshold": 20.0,
         "acidity_0_default": 0.3, "acidity_min": 0.15, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.4,
         "SL_ref": 180.0, "Ea_SL_J": 45000.0, "E0_int": 0.01, "Eref_prod": 0.22, "E_t0": 10, "E_g": 1.0, "E_auto": 0.6, "E_decay": 0.75, "Ea_E_J": 56000, "E_ext_shift": 2.3, "alpha_E": 1.6,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.007, "mold_sens_RH": 10.0, "mold_max_penalty": 0.75,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.007, "mold_sens_RH": 10.0,
         "is_climacteric": True, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "senescent_firmness_collapse": 8.5,
         "thermal_inertia_h": 8.5, "dew_drying_h": 3.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0
@@ -293,7 +291,7 @@ PRESETS = {
         "firmness_min": 1.5, "firmness_0_default": 12.0, "qual_firmness_threshold": 4.5,
         "acidity_0_default": 0.8, "acidity_min": 0.25, "k_acidity_ref": 0.025, "Ea_acidity_J": 55000, "qual_acidity_target": 0.8,
         "SL_ref": 7.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.05,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.066, "mold_sens_RH": 16.0, "mold_max_penalty": 0.95,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.066, "mold_sens_RH": 16.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 1.5, "dew_drying_h": 4.0, "mold_lag_days": 0.8, "Ea_lag_J": 70000.0
     },
@@ -303,7 +301,7 @@ PRESETS = {
         "firmness_min": 2.5, "firmness_0_default": 18.0, "qual_firmness_threshold": 11.0,
         "acidity_0_default": 1.2, "acidity_min": 0.28, "k_acidity_ref": 0.023, "Ea_acidity_J": 55000, "qual_acidity_target": 1.0,
         "SL_ref": 7.0, "Ea_SL_J": 45000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.12,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.06, "mold_sens_RH": 16.0, "mold_max_penalty": 0.95,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.06, "mold_sens_RH": 16.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 1.0, "dew_drying_h": 5.0, "mold_lag_days": 0.6, "Ea_lag_J": 72000.0,
         "calibre_ref_mm": 18.0
@@ -314,7 +312,7 @@ PRESETS = {
         "firmness_min": 6.0, "firmness_0_default": 30.0, "qual_firmness_threshold": 22.0,
         "acidity_0_default": 0.6, "acidity_min": 0.3, "k_acidity_ref": 0.002, "Ea_acidity_J": 55000, "qual_acidity_target": 0.7,
         "SL_ref": 22.0, "Ea_SL_J": 35000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.10,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.036, "mold_sens_RH": 14.0, "mold_max_penalty": 0.90,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.036, "mold_sens_RH": 14.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 1.2, "dew_drying_h": 2.5, "mold_lag_days": 1.8, "Ea_lag_J": 65000.0,
         "calibre_ref_mm": 14.0
@@ -325,7 +323,7 @@ PRESETS = {
         "firmness_min": 4.0, "firmness_0_default": 28.0, "qual_firmness_threshold": 18.0,
         "acidity_0_default": 0.5, "acidity_min": 0.3, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.6,
         "SL_ref": 16.0, "Ea_SL_J": 42000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.05,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.03, "mold_sens_RH": 13.0, "mold_max_penalty": 0.85,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.03, "mold_sens_RH": 13.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 1.5, "dew_drying_h": 2.0, "mold_lag_days": 1.5, "Ea_lag_J": 65000.0,
         "calibre_ref_mm": 26.0
@@ -336,7 +334,7 @@ PRESETS = {
         "firmness_min": 5.0, "firmness_0_default": 80.0, "qual_firmness_threshold": 15.0,
         "acidity_0_default": 0.4, "acidity_min": 0.2, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.4,
         "SL_ref": 10.0, "E0_int": 0.02, "Eref_prod": 0.35, "E_t0": 4, "E_g": 1.4, "E_auto": 0.7, "E_decay": 0.9, "Ea_E_J": 60000, "E_ext_shift": 3.0, "alpha_E": 2.2,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.06, "mold_sens_RH": 10.0, "mold_max_penalty": 0.80,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.06, "mold_sens_RH": 10.0,
         "is_climacteric": True, "CI_type": "threshold", "CI_thr": 13.0, "CI_thr_min": 11.5, "CI_thr_max": 13.0, "CI_rate": 0.04, "CI_sl_stress": 3.5, "CI_max_penalty": 0.95,
         "thermal_inertia_h": 8.0, "dew_drying_h": 3.0, "mold_lag_days": 2.5, "Ea_lag_J": 65000.0
     },
@@ -346,7 +344,7 @@ PRESETS = {
         "firmness_min": 2.0, "firmness_0_default": 35.0, "qual_firmness_threshold": 6.0,
         "acidity_0_default": 0.6, "acidity_min": 0.3, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.6,
         "SL_ref": 21.0, "E0_int": 0.012, "Eref_prod": 0.22, "E_t0": 6, "E_g": 1.0, "E_auto": 0.55, "E_decay": 0.8, "Ea_E_J": 56000, "E_ext_shift": 2.4, "alpha_E": 1.4,
-        "RH_mold_thr": 94.0, "mold_rate_ref": 0.03, "mold_sens_RH": 12.0, "mold_max_penalty": 0.85,
+        "RH_mold_thr": 94.0, "mold_rate_ref": 0.03, "mold_sens_RH": 12.0,
         "is_climacteric": True,
         "CI_type": "zone", "CI_zone_min": 2.0, "CI_zone_max": 7.0, "CI_zone_peak": 5.0,
         "CI_thr": 7.0, "CI_rate": 0.035, "CI_sl_stress": 1.1, "CI_max_penalty": 0.65,
@@ -358,7 +356,7 @@ PRESETS = {
         "firmness_min": 3.0, "firmness_0_default": 40.0, "qual_firmness_threshold": 7.0,
         "acidity_0_default": 0.8, "acidity_min": 0.3, "k_acidity_ref": 0.016, "Ea_acidity_J": 55000, "qual_acidity_target": 0.8,
         "SL_ref": 28.0, "Ea_SL_J": 45000.0, "E0_int": 0.01, "Eref_prod": 0.14, "E_t0": 8, "E_g": 0.8, "E_auto": 0.45, "E_decay": 0.7, "Ea_E_J": 54000, "E_ext_shift": 2.0, "alpha_E": 1.0,
-        "RH_mold_thr": 94.0, "mold_rate_ref": 0.027, "mold_sens_RH": 12.0, "mold_max_penalty": 0.82,
+        "RH_mold_thr": 94.0, "mold_rate_ref": 0.027, "mold_sens_RH": 12.0,
         "is_climacteric": True,
         "CI_type": "zone", "CI_zone_min": 2.0, "CI_zone_max": 7.0, "CI_zone_peak": 5.0,
         "CI_thr": 7.0, "CI_rate": 0.022, "CI_sl_stress": 1.8, "CI_max_penalty": 0.60,
@@ -372,7 +370,7 @@ PRESETS = {
         "firmness_min": 1.2, "firmness_0_default": 10.0, "qual_firmness_threshold": 5.0,
         "acidity_0_default": 0.3, "acidity_min": 0.15, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.3,
         "SL_ref": 8.0, "Ea_SL_J": 48000.0, "E0_int": 0.005, "Eref_prod": 0.05, "E_t0": 12, "E_g": 0.5, "E_auto": 0.15, "E_decay": 0.7, "Ea_E_J": 52000, "E_ext_shift": 1.0, "alpha_E": 0.2,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.054, "mold_sens_RH": 14.0, "mold_max_penalty": 0.92,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.054, "mold_sens_RH": 14.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 3.0, "dew_drying_h": 4.0, "mold_lag_days": 1.2, "Ea_lag_J": 68000.0,
         "calibre_ref_mm": 45.0, "wound_ethylene_factor": 0.20
@@ -383,7 +381,7 @@ PRESETS = {
         "firmness_min": 2.0, "firmness_0_default": 25.0, "qual_firmness_threshold": 6.0,
         "acidity_0_default": 0.2, "acidity_min": 0.1, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.2,
         "SL_ref": 24.0, "Ea_SL_J": 45000.0, "E0_int": 0.01, "Eref_prod": 0.10, "E_t0": 10, "E_g": 0.7, "E_auto": 0.35, "E_decay": 0.7, "Ea_E_J": 52000, "E_ext_shift": 1.8, "alpha_E": 0.9,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.064, "mold_sens_RH": 10.0, "mold_max_penalty": 0.78,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.064, "mold_sens_RH": 10.0,
         "is_climacteric": True, "CI_type": "threshold", "CI_thr": 5.0, "CI_thr_min": 2.0, "CI_thr_max": 5.0, "CI_rate": 0.045, "CI_sl_stress": 1.8, "CI_max_penalty": 0.50,
         "thermal_inertia_h": 24.0, "dew_drying_h": 4.0, "mold_lag_days": 3.5, "Ea_lag_J": 62000.0,
         "calibre_ref_mm": 160.0, "touch_sensitivity": 1.1
@@ -394,7 +392,7 @@ PRESETS = {
         "firmness_min": 3.0, "firmness_0_default": 20.0, "qual_firmness_threshold": 12.0,
         "acidity_0_default": 0.6, "acidity_min": 0.3, "k_acidity_ref": 0.02, "Ea_acidity_J": 55000, "qual_acidity_target": 0.6,
         "SL_ref": 35.0, "Ea_SL_J": 42000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.9, "Ea_E_J": 42000, "E_ext_shift": 0.4, "alpha_E": 0.05,
-        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 14.0, "mold_max_penalty": 0.90,
+        "RH_mold_thr": 95.0, "mold_rate_ref": 0.03, "mold_sens_RH": 14.0,
         "is_climacteric": False, "CI_thr": 0.0, "CI_rate": 0.0, "CI_sl_stress": 1.0, "CI_max_penalty": 0.0,
         "thermal_inertia_h": 3.0, "dew_drying_h": 3.5, "mold_lag_days": 1.2, "Ea_lag_J": 70000.0
     },
@@ -404,7 +402,7 @@ PRESETS = {
         "firmness_min": 35.0, "firmness_0_default": 55.0, "qual_firmness_threshold": 46.0,
         "acidity_0_default": 1.0, "acidity_min": 0.3, "k_acidity_ref": 0.005, "Ea_acidity_J": 55000, "qual_acidity_target": 1.0,
         "SL_ref": 120.0, "Ea_SL_J": 42000.0, "E0_int": 0.002, "Eref_prod": 0.01, "E_t0": 999, "E_g": 0.2, "E_auto": 0.0, "E_decay": 0.8, "Ea_E_J": 40000, "E_ext_shift": 0.5, "alpha_E": 0.15,
-        "RH_mold_thr": 96.0, "mold_rate_ref": 0.018, "mold_sens_RH": 8.0, "mold_max_penalty": 0.50,
+        "RH_mold_thr": 96.0, "mold_rate_ref": 0.018, "mold_sens_RH": 8.0,
         "is_climacteric": False, "CI_type": "threshold", "CI_thr": 3.0, "CI_rate": 0.012, "CI_sl_stress": 1.5, "CI_max_penalty": 0.40,
         "thermal_inertia_h": 11.0, "dew_drying_h": 3.0, "mold_lag_days": 3.5, "Ea_lag_J": 62000.0
     }
@@ -1078,7 +1076,6 @@ def run_simulation_sofia_machado(fruit_key: str, T_c: list[float], RH_pct: list[
         handling_damage=damage,
         eff_damage=eff_damage,
     )
-    mold_penalty = float(p["mold_max_penalty"]) * mold
 
     # 5. Continuous Smooth Quality (0-100) & Biological Sanity Synchronization
     firm_score = 1.0 / (1.0 + np.exp(-0.35 * (firmness - float(p["qual_firmness_threshold"]))))
