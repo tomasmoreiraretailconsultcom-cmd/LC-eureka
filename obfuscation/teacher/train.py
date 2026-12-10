@@ -1,12 +1,14 @@
 """Multi-task PyTorch trainer for the black-box FiLM-LSTM model with private physics-informed loss."""
 
+import contextlib
 import json
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+import time
+from typing import Dict, Iterator, Optional, Tuple
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import Dataset
 
 from obfuscation.common.catalog import (
     NORM_ACIDITY,
@@ -65,12 +67,47 @@ class TrajectoryDataset(Dataset):
         return {k: v[idx] for k, v in self.arrays.items()}
 
 
+class _TensorBatchLoader:
+    """Fast in-memory batch slicer over TrajectoryDataset tensors (avoids per-sample DataLoader collation)."""
+
+    def __init__(self, dataset: TrajectoryDataset, batch_size: int, shuffle: bool = False) -> None:
+        self.dataset = dataset
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+
+    def __len__(self) -> int:
+        return (self.dataset.length + self.batch_size - 1) // self.batch_size
+
+    def __iter__(self) -> Iterator[Dict[str, torch.Tensor]]:
+        n = self.dataset.length
+        arrays = self.dataset.arrays
+        if self.shuffle:
+            perm = torch.randperm(n)
+            for start in range(0, n, self.batch_size):
+                idx = perm[start : start + self.batch_size]
+                yield {k: v[idx] for k, v in arrays.items()}
+        else:
+            for start in range(0, n, self.batch_size):
+                end = start + self.batch_size
+                yield {k: v[start:end] for k, v in arrays.items()}
+
+
 def select_device() -> torch.device:
     if torch.cuda.is_available():
         return torch.device("cuda")
+    if hasattr(torch, "xpu") and torch.xpu.is_available():
+        return torch.device("xpu")
     if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+
+def _device_description(device: torch.device) -> str:
+    if device.type == "xpu":
+        return f"xpu ({torch.xpu.get_device_name(0)})"
+    if device.type == "cuda":
+        return f"cuda ({torch.cuda.get_device_name(0)})"
+    return str(device)
 
 
 def _masked_huber(
@@ -180,33 +217,42 @@ def compute_multitask_loss(
 
 def _run_epoch(
     model: LifecycleLSTM,
-    loader: DataLoader,
+    loader: _TensorBatchLoader,
     device: torch.device,
     optimizer: Optional[torch.optim.Optimizer] = None,
+    use_amp: bool = False,
 ) -> float:
     training = optimizer is not None
     model.train(training)
     losses = []
+    use_foreach = device.type != "xpu"
 
     with torch.set_grad_enabled(training):
         for batch in loader:
-            batch = {k: v.to(device) for k, v in batch.items()}
-            preds = model(
-                batch["fruit_id"],
-                batch["stakeholder_id"],
-                batch["mode_id"],
-                batch["static_cont"],
-                batch["dyn_cont"],
-                batch["pkg_id"],
+            batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+            amp_ctx = (
+                torch.amp.autocast(device.type, dtype=torch.bfloat16)
+                if use_amp
+                else contextlib.nullcontext()
             )
+            with amp_ctx:
+                preds = model(
+                    batch["fruit_id"],
+                    batch["stakeholder_id"],
+                    batch["mode_id"],
+                    batch["static_cont"],
+                    batch["dyn_cont"],
+                    batch["pkg_id"],
+                )
+            preds = (preds[0].float(), preds[1].float())
             loss, _ = compute_multitask_loss(preds, batch)
             if not torch.isfinite(loss):
                 raise RuntimeError("Non-finite loss encountered.")
 
             if training:
-                optimizer.zero_grad()
+                optimizer.zero_grad(set_to_none=True)
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, foreach=use_foreach)
                 optimizer.step()
 
             losses.append(float(loss.detach().cpu()))
@@ -231,16 +277,23 @@ def train_model(
     torch.manual_seed(seed)
     catalog = PublicCatalog.load(catalog_path)
     device = select_device()
+    use_amp = device.type in ("cuda", "xpu")
+    print(f"[train] Device: {_device_description(device)} | amp_bf16={use_amp} | batch_size={batch_size}")
 
-    train_loader = DataLoader(TrajectoryDataset(train_npz), batch_size=batch_size, shuffle=True)
-    val_loader = DataLoader(TrajectoryDataset(val_npz), batch_size=batch_size, shuffle=False)
+    train_loader = _TensorBatchLoader(TrajectoryDataset(train_npz), batch_size=batch_size, shuffle=True)
+    val_loader = _TensorBatchLoader(TrajectoryDataset(val_npz), batch_size=batch_size, shuffle=False)
 
     model = LifecycleLSTM(
         num_fruits=catalog.num_fruits,
         hidden_size=hidden_size,
         latent_dim=latent_dim,
     ).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=lr,
+        weight_decay=1e-4,
+        foreach=(device.type != "xpu"),
+    )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
 
     best_val = float("inf")
@@ -249,18 +302,32 @@ def train_model(
     history = []
 
     for epoch in range(1, epochs + 1):
-        tr_mean = _run_epoch(model, train_loader, device, optimizer=optimizer)
+        t0 = time.perf_counter()
+        tr_mean = _run_epoch(model, train_loader, device, optimizer=optimizer, use_amp=use_amp)
         scheduler.step()
-        va_mean = _run_epoch(model, val_loader, device)
+        va_mean = _run_epoch(model, val_loader, device, use_amp=use_amp)
+        if device.type == "xpu":
+            torch.xpu.synchronize()
+        elapsed = time.perf_counter() - t0
 
-        history.append({"epoch": epoch, "train_loss": tr_mean, "val_loss": va_mean})
-        print(f"[train] Epoch {epoch:03d}/{epochs:03d} | train_loss={tr_mean:.5f} | val_loss={va_mean:.5f}")
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": tr_mean,
+                "val_loss": va_mean,
+                "time_s": round(elapsed, 2),
+            }
+        )
+        print(
+            f"[train] Epoch {epoch:03d}/{epochs:03d} | train_loss={tr_mean:.5f} "
+            f"| val_loss={va_mean:.5f} | time={elapsed:.1f}s"
+        )
 
         if va_mean < best_val:
             best_val = va_mean
             torch.save(
                 {
-                    "model_state_dict": model.state_dict(),
+                    "model_state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
                     "num_fruits": catalog.num_fruits,
                     "hidden_size": hidden_size,
                     "latent_dim": latent_dim,
@@ -269,6 +336,9 @@ def train_model(
                 },
                 ckpt_file,
             )
+
+        if device.type == "xpu":
+            torch.xpu.empty_cache()
 
     m_file = Path(metrics_path)
     m_file.parent.mkdir(parents=True, exist_ok=True)
